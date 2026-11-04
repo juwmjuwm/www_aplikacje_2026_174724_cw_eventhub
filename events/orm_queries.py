@@ -1,4 +1,4 @@
-"""Przykładowe zapytania ORM z laboratorium 2.
+"""Zapytania ORM z lab2.
 
 Uruchom: python -m events.orm_queries <ID_opublikowanego_wydarzenia>
 """
