@@ -1,8 +1,15 @@
-from django.urls import path
+from django.urls import include, path
+from rest_framework.routers import DefaultRouter
 
-from . import api_views, views
+from . import cbv_views, views
+from .viewsets import CategoryViewSet, EventViewSet, TagViewSet
 
 app_name = 'events'
+
+router = DefaultRouter()
+router.register(r'categories', CategoryViewSet, basename='categoqqry')
+router.register(r'tags', TagViewSet, basename='tag')
+router.register(r'events', EventViewSet, basename='event')
 
 urlpatterns = [
     # Widoki HTML (MVT)
@@ -11,10 +18,11 @@ urlpatterns = [
     path('category/<slug:category_slug>/', views.events_by_category, name='events-by-category'),
     path('about/', views.about_view, name='events-about'),
 
-    # Endpointy REST API (DRF - Widoki funkcyjne)
-    path('api/events/', api_views.event_list_create_api, name='api-event-list-create'),
-    path('api/events/<int:pk>/', api_views.event_detail_api, name='api-event-detail'),
-    path('api/categories/', api_views.category_list_api, name='api-category-list'),
-    path('api/categories/<int:pk>/', api_views.category_detail_api, name='api-category-detail'),
-    path('api/tags/', api_views.tag_list_create_api, name='api-tag-list-create'),
+    # Endpointy widoków generycznych CBV (porównawczo)
+    path('api/cbv/events/', cbv_views.EventListCreateGenericView.as_view(), name='generic-event-list'),
+    path('api/cbv/events/<int:pk>/', cbv_views.EventRetrieveUpdateDestroyGenericView.as_view(), name='generic-event-detail'),
+
+    # Endpointy REST API v1 (ViewSets + Router + APIView)
+    path('api/v1/summary/', cbv_views.PlatformSummaryAPIView.as_view(), name='api-platform-summary'),
+    path('api/v1/', include(router.urls)),
 ]
