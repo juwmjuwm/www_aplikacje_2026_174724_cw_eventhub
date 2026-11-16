@@ -1,12 +1,20 @@
+from django.contrib.auth.models import User
 from django.db.models import Avg, Count, Max, Min, Q
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
 from rest_framework import generics, status
+from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from .models import Category, Event, Tag
-from .serializers import EventListSerializer, EventModelSerializer
+from .models import Category, Event, OrganizerProfile, Tag
+from .serializers import (
+    ChangePasswordSerializer,
+    CurrentUserSerializer,
+    EventListSerializer,
+    EventModelSerializer,
+    UserRegistrationSerializer,
+)
 
 
 # --- PODEJŚCIE 1: Klasa bazowa APIView ---
@@ -85,3 +93,44 @@ class PlatformSummaryAPIView(APIView):
             },
             status=status.HTTP_200_OK,
         )
+
+
+class UserRegisterView(generics.CreateAPIView):
+    """Publiczny endpoint rejestracji nowych użytkowników."""
+
+    queryset = User.objects.all()
+    serializer_class = UserRegistrationSerializer
+    permission_classes = [AllowAny]
+
+
+class CurrentUserProfileView(generics.RetrieveUpdateAPIView):
+    """Endpoint odczytu i edycji profilu aktualnie zalogowanego użytkownika."""
+
+    serializer_class = CurrentUserSerializer
+    permission_classes = [IsAuthenticated]
+
+    def get_object(self):
+        OrganizerProfile.objects.get_or_create(user=self.request.user)
+        return self.request.user
+
+
+class ChangePasswordView(APIView):
+    """Bezpieczny endpoint zmiany hasła aktualnie zalogowanego użytkownika."""
+
+    permission_classes = [IsAuthenticated]
+
+    def _change_password(self, request):
+        serializer = ChangePasswordSerializer(data=request.data, context={'request': request})
+        serializer.is_valid(raise_exception=True)
+        request.user.set_password(serializer.validated_data['new_password'])
+        request.user.save()
+        return Response(
+            {"message": "Hasło zostało pomyślnie zmienione."},
+            status=status.HTTP_200_OK,
+        )
+
+    def post(self, request):
+        return self._change_password(request)
+
+    def put(self, request):
+        return self._change_password(request)
