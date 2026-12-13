@@ -4,7 +4,7 @@ from django.utils import timezone
 from rest_framework import serializers
 from rest_framework_simplejwt.serializers import TokenObtainPairSerializer
 
-from .models import Category, Event, OrganizerProfile, Tag, Ticket
+from .models import Category, Event, EventReview, OrganizerProfile, Tag, Ticket
 
 
 class EventSerializer(serializers.Serializer):
@@ -345,3 +345,30 @@ class TicketSerializer(serializers.ModelSerializer):
         if not event.is_published:
             raise serializers.ValidationError("Nie można kupić biletu na nieopublikowane wydarzenie.")
         return event
+
+
+class EventReviewSerializer(serializers.ModelSerializer):
+    event_title = serializers.ReadOnlyField(source='event.title')
+    user_username = serializers.ReadOnlyField(source='user.username')
+
+    class Meta:
+        model = EventReview
+        fields = [
+            'id', 'event', 'event_title', 'user_username',
+            'rating', 'comment', 'created_at', 'updated_at',
+        ]
+        read_only_fields = ['id', 'created_at', 'updated_at']
+
+    def validate(self, attrs):
+        request = self.context.get('request')
+        if request and request.user.is_authenticated:
+            event = attrs.get('event', getattr(self.instance, 'event', None))
+            if event is not None:
+                existing = EventReview.objects.filter(event=event, user=request.user)
+                if self.instance is not None:
+                    existing = existing.exclude(pk=self.instance.pk)
+                if existing.exists():
+                    raise serializers.ValidationError(
+                        "Wystawiłeś już recenzję dla tego wydarzenia."
+                    )
+        return attrs

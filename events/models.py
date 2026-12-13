@@ -1,7 +1,7 @@
 import uuid
 
 from django.contrib.auth.models import User
-from django.core.validators import MinValueValidator
+from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
 
 
@@ -143,3 +143,39 @@ class Ticket(models.Model):
 
     def __str__(self):
         return f"Bilet {self.ticket_code} -> {self.event.title} ({self.user.username})"
+
+
+class EventReview(models.Model):
+    event = models.ForeignKey(
+        Event,
+        on_delete=models.CASCADE,
+        related_name='reviews',
+        verbose_name="Wydarzenie"
+    )
+    user = models.ForeignKey(
+        User,
+        on_delete=models.CASCADE,
+        related_name='event_reviews',
+        verbose_name="Autor recenzji"
+    )
+    rating = models.PositiveSmallIntegerField(
+        validators=[MinValueValidator(1), MaxValueValidator(5)],
+        verbose_name="Ocena (1-5)"
+    )
+    comment = models.TextField(verbose_name="Treść opinii")
+    created_at = models.DateTimeField(auto_now_add=True, verbose_name="Data dodania")
+    updated_at = models.DateTimeField(auto_now=True, verbose_name="Data edycji")
+
+    class Meta:
+        verbose_name = "Recenzja wydarzenia"
+        verbose_name_plural = "Recenzje wydarzeń"
+        ordering = ['-created_at']
+        constraints = [
+            models.UniqueConstraint(
+                fields=['event', 'user'],
+                name='unique_event_user_review'
+            )
+        ]
+
+    def __str__(self):
+        return f"Ocena {self.rating}/5 dla '{self.event.title}' od {self.user.username}"
