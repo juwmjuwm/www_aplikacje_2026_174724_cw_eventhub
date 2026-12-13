@@ -372,3 +372,12 @@ class EventReviewSerializer(serializers.ModelSerializer):
                         "Wystawiłeś już recenzję dla tego wydarzenia."
                     )
         return attrs
+
+
+class RescheduleEventSerializer(serializers.Serializer):
+    new_date = serializers.DateTimeField(required=True)
+
+    def validate_new_date(self, value):
+        if value <= timezone.now():
+            raise serializers.ValidationError("Nowy termin wydarzenia musi być datą w przyszłości.")
+        return value

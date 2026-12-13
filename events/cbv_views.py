@@ -2,6 +2,7 @@ from django.contrib.auth.models import User
 from django.db.models import Avg, Count, Max, Min, Q
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
+from drf_spectacular.utils import OpenApiResponse, extend_schema
 from rest_framework import generics, status
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
@@ -69,6 +70,10 @@ class PlatformSummaryAPIView(APIView):
     Endpoint statystyk platformy agregujący dane z wielu modeli.
     """
 
+    @extend_schema(
+        summary="Podsumowanie statystyk platformy",
+        responses={200: OpenApiResponse(description="Zagregowane statystyki opublikowanych wydarzeń, kategorii i tagów.")},
+    )
     def get(self, request):
         now = timezone.now()
         event_stats = Event.objects.filter(is_published=True).aggregate(
@@ -118,6 +123,7 @@ class ChangePasswordView(APIView):
     """Bezpieczny endpoint zmiany hasła aktualnie zalogowanego użytkownika."""
 
     permission_classes = [IsAuthenticated]
+    serializer_class = ChangePasswordSerializer
 
     def _change_password(self, request):
         serializer = ChangePasswordSerializer(data=request.data, context={'request': request})
@@ -129,8 +135,24 @@ class ChangePasswordView(APIView):
             status=status.HTTP_200_OK,
         )
 
+    @extend_schema(
+        summary="Zmiana hasła użytkownika",
+        request=ChangePasswordSerializer,
+        responses={
+            200: OpenApiResponse(description="Hasło zostało pomyślnie zmienione."),
+            400: OpenApiResponse(description="Nieprawidłowe dotychczasowe lub nowe hasło."),
+        },
+    )
     def post(self, request):
         return self._change_password(request)
 
+    @extend_schema(
+        summary="Zmiana hasła użytkownika",
+        request=ChangePasswordSerializer,
+        responses={
+            200: OpenApiResponse(description="Hasło zostało pomyślnie zmienione."),
+            400: OpenApiResponse(description="Nieprawidłowe dotychczasowe lub nowe hasło."),
+        },
+    )
     def put(self, request):
         return self._change_password(request)

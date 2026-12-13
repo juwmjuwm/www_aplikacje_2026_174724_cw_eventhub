@@ -1,0 +1,2614 @@
+openapi: 3.0.3
+info:
+  title: EventHub REST API
+  version: 1.0.0
+  description: Dokumentacja interfejsu API platformy zarządzania wydarzeniami i biletami
+    EventHub.
+paths:
+  /api/token/:
+    post:
+      operationId: api_token_create
+      description: |-
+        Takes a set of user credentials and returns an access and refresh JSON web
+        token pair to prove the authentication of those credentials.
+      tags:
+      - api
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CustomTokenObtainPair'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/CustomTokenObtainPair'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/CustomTokenObtainPair'
+        required: true
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CustomTokenObtainPair'
+          description: ''
+  /api/token/refresh/:
+    post:
+      operationId: api_token_refresh_create
+      description: |-
+        Takes a refresh type JSON web token and returns an access type JSON web
+        token if the refresh token is valid.
+      tags:
+      - api
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TokenRefresh'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/TokenRefresh'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/TokenRefresh'
+        required: true
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TokenRefresh'
+          description: ''
+  /api/token/verify/:
+    post:
+      operationId: api_token_verify_create
+      description: |-
+        Takes a token and indicates if it is valid.  This view provides no
+        information about a token's fitness for a particular use.
+      tags:
+      - api
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TokenVerify'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/TokenVerify'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/TokenVerify'
+        required: true
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TokenVerify'
+          description: ''
+  /events/api/cbv/events/:
+    get:
+      operationId: events_api_cbv_events_list
+      description: |-
+        Automatycznie implementuje GET (lista) oraz POST (tworzenie).
+        Metoda get_serializer_class pozwala użyć lżejszego serializatora dla GET.
+      parameters:
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      - name: search
+        required: false
+        in: query
+        description: A search term.
+        schema:
+          type: string
+      tags:
+      - events
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedEventListList'
+          description: ''
+    post:
+      operationId: events_api_cbv_events_create
+      description: |-
+        Automatycznie implementuje GET (lista) oraz POST (tworzenie).
+        Metoda get_serializer_class pozwala użyć lżejszego serializatora dla GET.
+      tags:
+      - events
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EventModel'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/EventModel'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/EventModel'
+        required: true
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EventModel'
+          description: ''
+  /events/api/cbv/events/{id}/:
+    get:
+      operationId: events_api_cbv_events_retrieve
+      description: Automatycznie implementuje GET (szczegóły), PUT, PATCH (edycja)
+        oraz DELETE (usuwanie).
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - events
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EventModel'
+          description: ''
+    put:
+      operationId: events_api_cbv_events_update
+      description: Automatycznie implementuje GET (szczegóły), PUT, PATCH (edycja)
+        oraz DELETE (usuwanie).
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - events
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EventModel'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/EventModel'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/EventModel'
+        required: true
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EventModel'
+          description: ''
+    patch:
+      operationId: events_api_cbv_events_partial_update
+      description: Automatycznie implementuje GET (szczegóły), PUT, PATCH (edycja)
+        oraz DELETE (usuwanie).
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - events
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedEventModel'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedEventModel'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedEventModel'
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EventModel'
+          description: ''
+    delete:
+      operationId: events_api_cbv_events_destroy
+      description: Automatycznie implementuje GET (szczegóły), PUT, PATCH (edycja)
+        oraz DELETE (usuwanie).
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - events
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+  /events/api/change-password/:
+    post:
+      operationId: events_api_change_password_create
+      description: Bezpieczny endpoint zmiany hasła aktualnie zalogowanego użytkownika.
+      summary: Zmiana hasła użytkownika
+      tags:
+      - events
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ChangePassword'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ChangePassword'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ChangePassword'
+        required: true
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          description: Hasło zostało pomyślnie zmienione.
+        '400':
+          description: Nieprawidłowe dotychczasowe lub nowe hasło.
+    put:
+      operationId: events_api_change_password_update
+      description: Bezpieczny endpoint zmiany hasła aktualnie zalogowanego użytkownika.
+      summary: Zmiana hasła użytkownika
+      tags:
+      - events
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ChangePassword'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ChangePassword'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ChangePassword'
+        required: true
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          description: Hasło zostało pomyślnie zmienione.
+        '400':
+          description: Nieprawidłowe dotychczasowe lub nowe hasło.
+  /events/api/me/:
+    get:
+      operationId: events_api_me_retrieve
+      description: Endpoint odczytu i edycji profilu aktualnie zalogowanego użytkownika.
+      tags:
+      - events
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CurrentUser'
+          description: ''
+    put:
+      operationId: events_api_me_update
+      description: Endpoint odczytu i edycji profilu aktualnie zalogowanego użytkownika.
+      tags:
+      - events
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CurrentUser'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/CurrentUser'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/CurrentUser'
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CurrentUser'
+          description: ''
+    patch:
+      operationId: events_api_me_partial_update
+      description: Endpoint odczytu i edycji profilu aktualnie zalogowanego użytkownika.
+      tags:
+      - events
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedCurrentUser'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedCurrentUser'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedCurrentUser'
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CurrentUser'
+          description: ''
+  /events/api/register/:
+    post:
+      operationId: events_api_register_create
+      description: Publiczny endpoint rejestracji nowych użytkowników.
+      tags:
+      - events
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UserRegistration'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/UserRegistration'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/UserRegistration'
+        required: true
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      - {}
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserRegistration'
+          description: ''
+  /events/api/v1/categories/:
+    get:
+      operationId: events_api_v1_categories_list
+      description: Kompletny zestaw operacji CRUD dla kategorii wydarzeń.
+      parameters:
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      - name: search
+        required: false
+        in: query
+        description: A search term.
+        schema:
+          type: string
+      tags:
+      - events
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedCategoryList'
+          description: ''
+    post:
+      operationId: events_api_v1_categories_create
+      description: Kompletny zestaw operacji CRUD dla kategorii wydarzeń.
+      tags:
+      - events
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Category'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Category'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Category'
+        required: true
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Category'
+          description: ''
+  /events/api/v1/categories/{id}/:
+    get:
+      operationId: events_api_v1_categories_retrieve
+      description: Kompletny zestaw operacji CRUD dla kategorii wydarzeń.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this Kategoria.
+        required: true
+      tags:
+      - events
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Category'
+          description: ''
+    put:
+      operationId: events_api_v1_categories_update
+      description: Kompletny zestaw operacji CRUD dla kategorii wydarzeń.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this Kategoria.
+        required: true
+      tags:
+      - events
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Category'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Category'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Category'
+        required: true
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Category'
+          description: ''
+    patch:
+      operationId: events_api_v1_categories_partial_update
+      description: Kompletny zestaw operacji CRUD dla kategorii wydarzeń.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this Kategoria.
+        required: true
+      tags:
+      - events
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedCategory'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedCategory'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedCategory'
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Category'
+          description: ''
+    delete:
+      operationId: events_api_v1_categories_destroy
+      description: Blokada usunięcia kategorii, która posiada przypisane wydarzenia.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this Kategoria.
+        required: true
+      tags:
+      - events
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+  /events/api/v1/categories/{id}/events/:
+    get:
+      operationId: events_api_v1_categories_events_retrieve
+      description: Zwraca opublikowane wydarzenia przypisane do danej kategorii.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this Kategoria.
+        required: true
+      tags:
+      - events
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Category'
+          description: ''
+  /events/api/v1/events/:
+    get:
+      operationId: events_api_v1_events_list
+      description: |-
+        Kompletny zestaw operacji CRUD dla wydarzeń z dynamicznym wyborem serializatora
+        oraz niestandardowymi akcjami biznesowymi.
+      parameters:
+      - in: query
+        name: category
+        schema:
+          type: integer
+      - in: query
+        name: category_slug
+        schema:
+          type: string
+      - in: query
+        name: date_from
+        schema:
+          type: string
+          format: date-time
+        description: Data od
+      - in: query
+        name: date_to
+        schema:
+          type: string
+          format: date-time
+        description: Data do
+      - in: query
+        name: has_available_seats
+        schema:
+          type: boolean
+        description: Tylko z wolnymi miejscami
+      - in: query
+        name: is_free
+        schema:
+          type: boolean
+        description: Tylko bezpłatne
+      - in: query
+        name: is_published
+        schema:
+          type: boolean
+      - in: query
+        name: max_price
+        schema:
+          type: number
+        description: Cena maksymalna
+      - in: query
+        name: min_price
+        schema:
+          type: number
+        description: Cena minimalna
+      - in: query
+        name: min_rating
+        schema:
+          type: number
+        description: Minimalna średnia ocena
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - in: query
+        name: organizer
+        schema:
+          type: integer
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      - name: search
+        required: false
+        in: query
+        description: A search term.
+        schema:
+          type: string
+      - in: query
+        name: tag
+        schema:
+          type: string
+      tags:
+      - events
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedEventListList'
+          description: ''
+    post:
+      operationId: events_api_v1_events_create
+      description: |-
+        Kompletny zestaw operacji CRUD dla wydarzeń z dynamicznym wyborem serializatora
+        oraz niestandardowymi akcjami biznesowymi.
+      tags:
+      - events
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EventModel'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/EventModel'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/EventModel'
+        required: true
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EventModel'
+          description: ''
+  /events/api/v1/events/{id}/:
+    get:
+      operationId: events_api_v1_events_retrieve
+      description: |-
+        Kompletny zestaw operacji CRUD dla wydarzeń z dynamicznym wyborem serializatora
+        oraz niestandardowymi akcjami biznesowymi.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this Wydarzenie.
+        required: true
+      tags:
+      - events
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EventModel'
+          description: ''
+    put:
+      operationId: events_api_v1_events_update
+      description: |-
+        Kompletny zestaw operacji CRUD dla wydarzeń z dynamicznym wyborem serializatora
+        oraz niestandardowymi akcjami biznesowymi.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this Wydarzenie.
+        required: true
+      tags:
+      - events
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EventModel'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/EventModel'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/EventModel'
+        required: true
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EventModel'
+          description: ''
+    patch:
+      operationId: events_api_v1_events_partial_update
+      description: |-
+        Kompletny zestaw operacji CRUD dla wydarzeń z dynamicznym wyborem serializatora
+        oraz niestandardowymi akcjami biznesowymi.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this Wydarzenie.
+        required: true
+      tags:
+      - events
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedEventModel'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedEventModel'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedEventModel'
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EventModel'
+          description: ''
+    delete:
+      operationId: events_api_v1_events_destroy
+      description: |-
+        Kompletny zestaw operacji CRUD dla wydarzeń z dynamicznym wyborem serializatora
+        oraz niestandardowymi akcjami biznesowymi.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this Wydarzenie.
+        required: true
+      tags:
+      - events
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+  /events/api/v1/events/{id}/book/:
+    post:
+      operationId: events_api_v1_events_book_create
+      description: Transakcyjna rezerwacja biletu zabezpieczona przed wyścigiem danych
+        (overbooking) poprzez transaction.atomic() oraz select_for_update().
+      summary: Rezerwacja biletu na wydarzenie
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this Wydarzenie.
+        required: true
+      tags:
+      - events
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Ticket'
+          description: Bilet został pomyślnie zarezerwowany.
+        '400':
+          description: Wydarzenie nieopublikowane lub użytkownik posiada już aktywny
+            bilet.
+        '401':
+          description: Brak uwierzytelnienia.
+        '409':
+          description: Brak wolnych miejsc (pula wyprzedana).
+  /events/api/v1/events/{id}/duplicate/:
+    post:
+      operationId: events_api_v1_events_duplicate_create
+      description: Tworzy kopię wskazanego wydarzenia jako szkic na kolejny tydzień.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this Wydarzenie.
+        required: true
+      tags:
+      - events
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EventModel'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/EventModel'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/EventModel'
+        required: true
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EventModel'
+          description: ''
+  /events/api/v1/events/{id}/manage-tags/:
+    post:
+      operationId: events_api_v1_events_manage_tags_create
+      description: Dynamicznie dopina lub odpina pojedynczy tag od wydarzenia.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this Wydarzenie.
+        required: true
+      tags:
+      - events
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EventModel'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/EventModel'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/EventModel'
+        required: true
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EventModel'
+          description: ''
+    delete:
+      operationId: events_api_v1_events_manage_tags_destroy
+      description: Dynamicznie dopina lub odpina pojedynczy tag od wydarzenia.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this Wydarzenie.
+        required: true
+      tags:
+      - events
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+  /events/api/v1/events/{id}/publish_toggle/:
+    post:
+      operationId: events_api_v1_events_publish_toggle_create
+      description: Przełącza status publikacji wydarzenia (is_published).
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this Wydarzenie.
+        required: true
+      tags:
+      - events
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EventModel'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/EventModel'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/EventModel'
+        required: true
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EventModel'
+          description: ''
+  /events/api/v1/events/{id}/reschedule/:
+    post:
+      operationId: events_api_v1_events_reschedule_create
+      description: Transakcyjna zmiana daty wydarzenia przez organizatora z blokadą
+        select_for_update() oraz wyliczeniem liczby potwierdzonych uczestników dotkniętych
+        zmianą.
+      summary: Zmiana terminu wydarzenia
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this Wydarzenie.
+        required: true
+      tags:
+      - events
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RescheduleEvent'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/RescheduleEvent'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/RescheduleEvent'
+        required: true
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          description: Termin wydarzenia został przeniesiony.
+        '400':
+          description: Nieprawidłowy format daty lub termin nie jest w przyszłości.
+        '401':
+          description: Brak uwierzytelnienia.
+        '403':
+          description: Brak uprawnień (wymagany organizator wydarzenia lub administrator).
+  /events/api/v1/events/{id}/stats/:
+    get:
+      operationId: events_api_v1_events_stats_retrieve
+      description: Zwraca szczegółowy raport sprzedaży biletów, frekwencji na wejściu
+        (check-in), przychodu oraz średniej oceny wydarzenia dla organizatora lub
+        administratora.
+      summary: Raport analityczny wydarzenia
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this Wydarzenie.
+        required: true
+      tags:
+      - events
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          description: Statystyki sprzedaży, frekwencji i ocen wydarzenia.
+        '401':
+          description: Brak uwierzytelnienia.
+        '403':
+          description: Brak uprawnień (wymagany organizator wydarzenia lub administrator).
+  /events/api/v1/events/free_events/:
+    get:
+      operationId: events_api_v1_events_free_events_retrieve
+      description: Zwraca opublikowane, bezpłatne wydarzenia (price=0).
+      tags:
+      - events
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EventList'
+          description: ''
+  /events/api/v1/events/my_organized/:
+    get:
+      operationId: events_api_v1_events_my_organized_retrieve
+      description: Zwraca wszystkie wydarzenia organizowane przez bieżącego użytkownika
+        (w tym szkice).
+      tags:
+      - events
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EventModel'
+          description: ''
+  /events/api/v1/events/upcoming/:
+    get:
+      operationId: events_api_v1_events_upcoming_retrieve
+      description: Zwraca wyłącznie opublikowane wydarzenia, które odbędą się w przyszłości.
+      tags:
+      - events
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EventList'
+          description: ''
+  /events/api/v1/reviews/:
+    get:
+      operationId: events_api_v1_reviews_list
+      description: Endpoint recenzji wydarzeń z kontrolą posiadania potwierdzonego
+        biletu i własności recenzji.
+      parameters:
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      - name: search
+        required: false
+        in: query
+        description: A search term.
+        schema:
+          type: string
+      tags:
+      - events
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedEventReviewList'
+          description: ''
+    post:
+      operationId: events_api_v1_reviews_create
+      description: Endpoint recenzji wydarzeń z kontrolą posiadania potwierdzonego
+        biletu i własności recenzji.
+      tags:
+      - events
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EventReview'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/EventReview'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/EventReview'
+        required: true
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EventReview'
+          description: ''
+  /events/api/v1/reviews/{id}/:
+    get:
+      operationId: events_api_v1_reviews_retrieve
+      description: Endpoint recenzji wydarzeń z kontrolą posiadania potwierdzonego
+        biletu i własności recenzji.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this Recenzja wydarzenia.
+        required: true
+      tags:
+      - events
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EventReview'
+          description: ''
+    put:
+      operationId: events_api_v1_reviews_update
+      description: Endpoint recenzji wydarzeń z kontrolą posiadania potwierdzonego
+        biletu i własności recenzji.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this Recenzja wydarzenia.
+        required: true
+      tags:
+      - events
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EventReview'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/EventReview'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/EventReview'
+        required: true
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EventReview'
+          description: ''
+    patch:
+      operationId: events_api_v1_reviews_partial_update
+      description: Endpoint recenzji wydarzeń z kontrolą posiadania potwierdzonego
+        biletu i własności recenzji.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this Recenzja wydarzenia.
+        required: true
+      tags:
+      - events
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedEventReview'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedEventReview'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedEventReview'
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EventReview'
+          description: ''
+    delete:
+      operationId: events_api_v1_reviews_destroy
+      description: Endpoint recenzji wydarzeń z kontrolą posiadania potwierdzonego
+        biletu i własności recenzji.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this Recenzja wydarzenia.
+        required: true
+      tags:
+      - events
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+  /events/api/v1/summary/:
+    get:
+      operationId: events_api_v1_summary_retrieve
+      description: Endpoint statystyk platformy agregujący dane z wielu modeli.
+      summary: Podsumowanie statystyk platformy
+      tags:
+      - events
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          description: Zagregowane statystyki opublikowanych wydarzeń, kategorii i
+            tagów.
+  /events/api/v1/tags/:
+    get:
+      operationId: events_api_v1_tags_list
+      description: Kompletny zestaw operacji CRUD dla tagów wydarzeń.
+      parameters:
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      - name: search
+        required: false
+        in: query
+        description: A search term.
+        schema:
+          type: string
+      tags:
+      - events
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedTagList'
+          description: ''
+    post:
+      operationId: events_api_v1_tags_create
+      description: Kompletny zestaw operacji CRUD dla tagów wydarzeń.
+      tags:
+      - events
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Tag'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Tag'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Tag'
+        required: true
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Tag'
+          description: ''
+  /events/api/v1/tags/{id}/:
+    get:
+      operationId: events_api_v1_tags_retrieve
+      description: Kompletny zestaw operacji CRUD dla tagów wydarzeń.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this Tag.
+        required: true
+      tags:
+      - events
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Tag'
+          description: ''
+    put:
+      operationId: events_api_v1_tags_update
+      description: Kompletny zestaw operacji CRUD dla tagów wydarzeń.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this Tag.
+        required: true
+      tags:
+      - events
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Tag'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Tag'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Tag'
+        required: true
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Tag'
+          description: ''
+    patch:
+      operationId: events_api_v1_tags_partial_update
+      description: Kompletny zestaw operacji CRUD dla tagów wydarzeń.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this Tag.
+        required: true
+      tags:
+      - events
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedTag'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedTag'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedTag'
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Tag'
+          description: ''
+    delete:
+      operationId: events_api_v1_tags_destroy
+      description: Kompletny zestaw operacji CRUD dla tagów wydarzeń.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this Tag.
+        required: true
+      tags:
+      - events
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+  /events/api/v1/tags/{id}/events/:
+    get:
+      operationId: events_api_v1_tags_events_retrieve
+      description: Zwraca wszystkie opublikowane wydarzenia posiadające dany tag.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this Tag.
+        required: true
+      tags:
+      - events
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Tag'
+          description: ''
+  /events/api/v1/tickets/:
+    get:
+      operationId: events_api_v1_tickets_list
+      description: Endpoint biletów użytkownika oraz biletów na wydarzenia organizowane
+        przez użytkownika.
+      parameters:
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      - name: search
+        required: false
+        in: query
+        description: A search term.
+        schema:
+          type: string
+      tags:
+      - events
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedTicketList'
+          description: ''
+    post:
+      operationId: events_api_v1_tickets_create
+      description: Endpoint biletów użytkownika oraz biletów na wydarzenia organizowane
+        przez użytkownika.
+      tags:
+      - events
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Ticket'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Ticket'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Ticket'
+        required: true
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Ticket'
+          description: ''
+  /events/api/v1/tickets/{id}/:
+    get:
+      operationId: events_api_v1_tickets_retrieve
+      description: Endpoint biletów użytkownika oraz biletów na wydarzenia organizowane
+        przez użytkownika.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this Bilet.
+        required: true
+      tags:
+      - events
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Ticket'
+          description: ''
+    put:
+      operationId: events_api_v1_tickets_update
+      description: Endpoint biletów użytkownika oraz biletów na wydarzenia organizowane
+        przez użytkownika.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this Bilet.
+        required: true
+      tags:
+      - events
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Ticket'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Ticket'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Ticket'
+        required: true
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Ticket'
+          description: ''
+    patch:
+      operationId: events_api_v1_tickets_partial_update
+      description: Endpoint biletów użytkownika oraz biletów na wydarzenia organizowane
+        przez użytkownika.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this Bilet.
+        required: true
+      tags:
+      - events
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedTicket'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedTicket'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedTicket'
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Ticket'
+          description: ''
+    delete:
+      operationId: events_api_v1_tickets_destroy
+      description: Blokada fizycznego usuwania biletów z bazy danych.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this Bilet.
+        required: true
+      tags:
+      - events
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+  /events/api/v1/tickets/{id}/cancel/:
+    post:
+      operationId: events_api_v1_tickets_cancel_create
+      description: Anulowanie biletu przez jego właściciela najpóźniej na 24 godziny
+        przed rozpoczęciem wydarzenia.
+      summary: Anulowanie biletu
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this Bilet.
+        required: true
+      tags:
+      - events
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Ticket'
+          description: ''
+        '400':
+          description: Mniej niż 24h do wydarzenia albo bilet został już anulowany
+            lub użyty.
+        '403':
+          description: Tylko właściciel biletu lub administrator może go anulować.
+  /events/api/v1/tickets/{id}/check_in/:
+    post:
+      operationId: events_api_v1_tickets_check_in_create
+      description: Zmiana statusu potwierdzonego biletu na 'used' przez organizatora
+        wydarzenia lub administratora.
+      summary: Weryfikacja biletu na wejściu (check-in)
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this Bilet.
+        required: true
+      tags:
+      - events
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Ticket'
+          description: ''
+        '400':
+          description: Bilet jest anulowany, już wykorzystany lub niepotwierdzony.
+        '403':
+          description: Tylko organizator wydarzenia lub administrator może wykonać
+            check-in.
+components:
+  schemas:
+    Category:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        name:
+          type: string
+          title: Nazwa kategorii
+          maxLength: 100
+        slug:
+          type: string
+          title: Slug (URL)
+          maxLength: 120
+          pattern: ^[-a-zA-Z0-9_]+$
+        description:
+          type: string
+          title: Opis kategorii
+        events_count:
+          type: integer
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+          title: Data utworzenia
+      required:
+      - created_at
+      - events_count
+      - id
+      - name
+      - slug
+    ChangePassword:
+      type: object
+      properties:
+        old_password:
+          type: string
+          writeOnly: true
+        new_password:
+          type: string
+          writeOnly: true
+      required:
+      - new_password
+      - old_password
+    CurrentUser:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        username:
+          type: string
+          readOnly: true
+          description: Required. 150 characters or fewer. Letters, digits and @/./+/-/_
+            only.
+        email:
+          title: Email address
+          oneOf:
+          - type: string
+            format: email
+            maxLength: 254
+          - type: string
+            maxLength: 0
+        first_name:
+          type: string
+          maxLength: 150
+        last_name:
+          type: string
+          maxLength: 150
+        date_joined:
+          type: string
+          format: date-time
+          readOnly: true
+        profile:
+          $ref: '#/components/schemas/OrganizerProfile'
+      required:
+      - date_joined
+      - id
+      - username
+    CustomTokenObtainPair:
+      type: object
+      properties:
+        username:
+          type: string
+          writeOnly: true
+        password:
+          type: string
+          writeOnly: true
+      required:
+      - password
+      - username
+    EventList:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        title:
+          type: string
+          readOnly: true
+          title: Tytuł wydarzenia
+        slug:
+          type: string
+          readOnly: true
+          title: Slug (URL)
+          pattern: ^[-a-zA-Z0-9_]+$
+        category_name:
+          type: string
+          title: Nazwa kategorii
+          readOnly: true
+        organizer_username:
+          type: string
+          description: Required. 150 characters or fewer. Letters, digits and @/./+/-/_
+            only.
+          readOnly: true
+        date:
+          type: string
+          format: date-time
+          readOnly: true
+          title: Data i godzina rozpoczęcia
+        location:
+          type: string
+          readOnly: true
+          title: Miejsce / Adres / Link online
+        price:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,6}(?:\.\d{0,2})?$
+          readOnly: true
+          title: Cena biletu (PLN)
+        is_free:
+          type: boolean
+          description: Zwraca True, jeśli wydarzenie jest bezpłatne.
+          readOnly: true
+        short_description:
+          type: string
+          description: Zwraca pierwsze 80 znaków opisu zakończone wielokropkiem '...'
+            (jeśli opis jest dłuższy niż 80 znaków) lub pełny opis.
+          readOnly: true
+        tags_count:
+          type: integer
+          description: Zwraca liczbę tagów przypisanych do wydarzenia.
+          readOnly: true
+      required:
+      - category_name
+      - date
+      - id
+      - is_free
+      - location
+      - organizer_username
+      - price
+      - short_description
+      - slug
+      - tags_count
+      - title
+    EventModel:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        title:
+          type: string
+          title: Tytuł wydarzenia
+          maxLength: 200
+        slug:
+          type: string
+          title: Slug (URL)
+          maxLength: 220
+          pattern: ^[-a-zA-Z0-9_]+$
+        category:
+          type: integer
+          title: Kategoria
+        category_name:
+          type: string
+          title: Nazwa kategorii
+          readOnly: true
+        organizer:
+          type: integer
+          readOnly: true
+          title: Organizator
+        organizer_username:
+          type: string
+          description: Required. 150 characters or fewer. Letters, digits and @/./+/-/_
+            only.
+          readOnly: true
+        tags_details:
+          type: array
+          items:
+            $ref: '#/components/schemas/Tag'
+          readOnly: true
+        tag_ids:
+          type: array
+          items:
+            type: integer
+            writeOnly: true
+          writeOnly: true
+        description:
+          type: string
+          title: Szczegółowy opis
+        location:
+          type: string
+          title: Miejsce / Adres / Link online
+          maxLength: 255
+        date:
+          type: string
+          format: date-time
+          title: Data i godzina rozpoczęcia
+        capacity:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 1
+          format: int64
+          title: Maksymalna liczba uczestników
+        price:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,6}(?:\.\d{0,2})?$
+          title: Cena biletu (PLN)
+        is_free:
+          type: boolean
+          description: Zwraca True, jeśli wydarzenie jest bezpłatne.
+          readOnly: true
+        days_until_event:
+          type: integer
+          description: Oblicza liczbę pełnych dni pozostałych do rozpoczęcia wydarzenia
+            (lub 0, jeśli już minęło).
+          readOnly: true
+        is_published:
+          type: boolean
+          title: Opublikowane
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+          title: Data dodania
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+          title: Ostatnia aktualizacja
+      required:
+      - capacity
+      - category
+      - category_name
+      - created_at
+      - date
+      - days_until_event
+      - description
+      - id
+      - is_free
+      - location
+      - organizer
+      - organizer_username
+      - slug
+      - tags_details
+      - title
+      - updated_at
+    EventReview:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        event:
+          type: integer
+          title: Wydarzenie
+        event_title:
+          type: string
+          title: Tytuł wydarzenia
+          readOnly: true
+        user_username:
+          type: string
+          description: Required. 150 characters or fewer. Letters, digits and @/./+/-/_
+            only.
+          readOnly: true
+        rating:
+          type: integer
+          maximum: 5
+          minimum: 1
+          title: Ocena (1-5)
+        comment:
+          type: string
+          title: Treść opinii
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+          title: Data dodania
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+          title: Data edycji
+      required:
+      - comment
+      - created_at
+      - event
+      - event_title
+      - id
+      - rating
+      - updated_at
+      - user_username
+    OrganizerProfile:
+      type: object
+      properties:
+        company_name:
+          type: string
+          title: Nazwa firmy / organizacji
+          maxLength: 150
+        bio:
+          type: string
+          title: O organizatorze
+        website:
+          title: Strona WWW
+          oneOf:
+          - type: string
+            format: uri
+            maxLength: 200
+          - type: string
+            maxLength: 0
+        is_verified:
+          type: boolean
+          readOnly: true
+          title: Zweryfikowany organizator
+      required:
+      - is_verified
+    PaginatedCategoryList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Category'
+    PaginatedEventListList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/EventList'
+    PaginatedEventReviewList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/EventReview'
+    PaginatedTagList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Tag'
+    PaginatedTicketList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Ticket'
+    PatchedCategory:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        name:
+          type: string
+          title: Nazwa kategorii
+          maxLength: 100
+        slug:
+          type: string
+          title: Slug (URL)
+          maxLength: 120
+          pattern: ^[-a-zA-Z0-9_]+$
+        description:
+          type: string
+          title: Opis kategorii
+        events_count:
+          type: integer
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+          title: Data utworzenia
+    PatchedCurrentUser:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        username:
+          type: string
+          readOnly: true
+          description: Required. 150 characters or fewer. Letters, digits and @/./+/-/_
+            only.
+        email:
+          title: Email address
+          oneOf:
+          - type: string
+            format: email
+            maxLength: 254
+          - type: string
+            maxLength: 0
+        first_name:
+          type: string
+          maxLength: 150
+        last_name:
+          type: string
+          maxLength: 150
+        date_joined:
+          type: string
+          format: date-time
+          readOnly: true
+        profile:
+          $ref: '#/components/schemas/OrganizerProfile'
+    PatchedEventModel:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        title:
+          type: string
+          title: Tytuł wydarzenia
+          maxLength: 200
+        slug:
+          type: string
+          title: Slug (URL)
+          maxLength: 220
+          pattern: ^[-a-zA-Z0-9_]+$
+        category:
+          type: integer
+          title: Kategoria
+        category_name:
+          type: string
+          title: Nazwa kategorii
+          readOnly: true
+        organizer:
+          type: integer
+          readOnly: true
+          title: Organizator
+        organizer_username:
+          type: string
+          description: Required. 150 characters or fewer. Letters, digits and @/./+/-/_
+            only.
+          readOnly: true
+        tags_details:
+          type: array
+          items:
+            $ref: '#/components/schemas/Tag'
+          readOnly: true
+        tag_ids:
+          type: array
+          items:
+            type: integer
+            writeOnly: true
+          writeOnly: true
+        description:
+          type: string
+          title: Szczegółowy opis
+        location:
+          type: string
+          title: Miejsce / Adres / Link online
+          maxLength: 255
+        date:
+          type: string
+          format: date-time
+          title: Data i godzina rozpoczęcia
+        capacity:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 1
+          format: int64
+          title: Maksymalna liczba uczestników
+        price:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,6}(?:\.\d{0,2})?$
+          title: Cena biletu (PLN)
+        is_free:
+          type: boolean
+          description: Zwraca True, jeśli wydarzenie jest bezpłatne.
+          readOnly: true
+        days_until_event:
+          type: integer
+          description: Oblicza liczbę pełnych dni pozostałych do rozpoczęcia wydarzenia
+            (lub 0, jeśli już minęło).
+          readOnly: true
+        is_published:
+          type: boolean
+          title: Opublikowane
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+          title: Data dodania
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+          title: Ostatnia aktualizacja
+    PatchedEventReview:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        event:
+          type: integer
+          title: Wydarzenie
+        event_title:
+          type: string
+          title: Tytuł wydarzenia
+          readOnly: true
+        user_username:
+          type: string
+          description: Required. 150 characters or fewer. Letters, digits and @/./+/-/_
+            only.
+          readOnly: true
+        rating:
+          type: integer
+          maximum: 5
+          minimum: 1
+          title: Ocena (1-5)
+        comment:
+          type: string
+          title: Treść opinii
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+          title: Data dodania
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+          title: Data edycji
+    PatchedTag:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        name:
+          type: string
+          title: Nazwa tagu
+          maxLength: 50
+        slug:
+          type: string
+          title: Slug tagu
+          maxLength: 60
+          pattern: ^[-a-zA-Z0-9_]+$
+    PatchedTicket:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        ticket_code:
+          type: string
+          format: uuid
+          readOnly: true
+          title: Unikalny kod biletu (UUID)
+        event:
+          type: integer
+          title: Wydarzenie
+        event_title:
+          type: string
+          title: Tytuł wydarzenia
+          readOnly: true
+        event_date:
+          type: string
+          format: date-time
+          title: Data i godzina rozpoczęcia
+          readOnly: true
+        event_location:
+          type: string
+          title: Miejsce / Adres / Link online
+          readOnly: true
+        user_username:
+          type: string
+          description: Required. 150 characters or fewer. Letters, digits and @/./+/-/_
+            only.
+          readOnly: true
+        status:
+          allOf:
+          - $ref: '#/components/schemas/StatusEnum'
+          readOnly: true
+        purchased_at:
+          type: string
+          format: date-time
+          readOnly: true
+          title: Data zakupu
+    RescheduleEvent:
+      type: object
+      properties:
+        new_date:
+          type: string
+          format: date-time
+      required:
+      - new_date
+    StatusEnum:
+      enum:
+      - reserved
+      - confirmed
+      - used
+      - cancelled
+      type: string
+      description: |-
+        * `reserved` - Zarezerwowany
+        * `confirmed` - Opłacony i potwierdzony
+        * `used` - Wykorzystany na wejściu
+        * `cancelled` - Anulowany
+    Tag:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        name:
+          type: string
+          title: Nazwa tagu
+          maxLength: 50
+        slug:
+          type: string
+          title: Slug tagu
+          maxLength: 60
+          pattern: ^[-a-zA-Z0-9_]+$
+      required:
+      - id
+      - name
+      - slug
+    Ticket:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        ticket_code:
+          type: string
+          format: uuid
+          readOnly: true
+          title: Unikalny kod biletu (UUID)
+        event:
+          type: integer
+          title: Wydarzenie
+        event_title:
+          type: string
+          title: Tytuł wydarzenia
+          readOnly: true
+        event_date:
+          type: string
+          format: date-time
+          title: Data i godzina rozpoczęcia
+          readOnly: true
+        event_location:
+          type: string
+          title: Miejsce / Adres / Link online
+          readOnly: true
+        user_username:
+          type: string
+          description: Required. 150 characters or fewer. Letters, digits and @/./+/-/_
+            only.
+          readOnly: true
+        status:
+          allOf:
+          - $ref: '#/components/schemas/StatusEnum'
+          readOnly: true
+        purchased_at:
+          type: string
+          format: date-time
+          readOnly: true
+          title: Data zakupu
+      required:
+      - event
+      - event_date
+      - event_location
+      - event_title
+      - id
+      - purchased_at
+      - status
+      - ticket_code
+      - user_username
+    TokenRefresh:
+      type: object
+      properties:
+        access:
+          type: string
+          readOnly: true
+        refresh:
+          type: string
+      required:
+      - access
+      - refresh
+    TokenVerify:
+      type: object
+      properties:
+        token:
+          type: string
+          writeOnly: true
+      required:
+      - token
+    UserRegistration:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        username:
+          type: string
+          description: Required. 150 characters or fewer. Letters, digits and @/./+/-/_
+            only.
+          pattern: ^[\w.@+-]+$
+          maxLength: 150
+        email:
+          title: Email address
+          oneOf:
+          - type: string
+            format: email
+            maxLength: 254
+          - type: string
+            maxLength: 0
+        first_name:
+          type: string
+          maxLength: 150
+        last_name:
+          type: string
+          maxLength: 150
+        password:
+          type: string
+          writeOnly: true
+        password_confirm:
+          type: string
+          writeOnly: true
+        company_name:
+          type: string
+          writeOnly: true
+      required:
+      - id
+      - password
+      - password_confirm
+      - username
+  securitySchemes:
+    cookieAuth:
+      type: apiKey
+      in: cookie
+      name: sessionid
+    jwtAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT

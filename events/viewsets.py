@@ -1,13 +1,18 @@
 from datetime import timedelta
 
-from django.db.models import Q
+from django.db import transaction
+from django.db.models import Avg, Count, Q
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
-from rest_framework import permissions, status, viewsets
+from django_filters.rest_framework import DjangoFilterBackend
+from drf_spectacular.utils import OpenApiResponse, extend_schema
+from rest_framework import filters, permissions, status, viewsets
 from rest_framework.decorators import action
 from rest_framework.response import Response
 
+from .filters import EventFilter
 from .models import Category, Event, EventReview, Tag, Ticket
+from .pagination import StandardResultsSetPagination
 from .permissions import (
     HasConfirmedTicketForEvent,
     IsAdminOrReadOnly,
@@ -20,6 +25,7 @@ from .serializers import (
     EventListSerializer,
     EventModelSerializer,
     EventReviewSerializer,
+    RescheduleEventSerializer,
     TagSerializer,
     TicketSerializer,
 )
@@ -87,11 +93,22 @@ class EventViewSet(viewsets.ModelViewSet):
     oraz niestandardowymi akcjami biznesowymi.
     """
 
+    pagination_class = StandardResultsSetPagination
+    filter_backends = [DjangoFilterBackend, filters.SearchFilter, filters.OrderingFilter]
+    filterset_class = EventFilter
+    search_fields = ['title', 'description', 'location', 'tags__name']
+    ordering_fields = ['date', 'price', 'created_at', 'capacity']
+    ordering = ['date']
+
     def get_queryset(self):
         """
         Dynamiczne zawężanie widoczności wydarzeń w zależności od roli użytkownika.
         """
-        base_qs = Event.objects.select_related('category', 'organizer').prefetch_related('tags')
+        base_qs = (
+            Event.objects.select_related('category', 'organizer')
+            .prefetch_related('tags')
+            .distinct()
+        )
         user = self.request.user
 
         if user.is_authenticated and user.is_staff:
@@ -106,10 +123,10 @@ class EventViewSet(viewsets.ModelViewSet):
         """
         if self.action in ['list', 'retrieve', 'upcoming', 'free_events']:
             permission_classes = [permissions.AllowAny]
-        elif self.action in ['create', 'my_organized']:
+        elif self.action in ['create', 'my_organized', 'book']:
             permission_classes = [permissions.IsAuthenticated]
         else:
-            # update, partial_update, destroy, publish_toggle, duplicate, manage_tags
+            # update, partial_update, destroy, publish_toggle, duplicate, manage_tags, stats, reschedule
             permission_classes = [permissions.IsAuthenticated, IsOrganizerOrReadOnly]
         return [permission() for permission in permission_classes]
 
@@ -228,6 +245,189 @@ class EventViewSet(viewsets.ModelViewSet):
         serializer = EventModelSerializer(new_event)
         return Response(serializer.data, status=status.HTTP_201_CREATED)
 
+    # POST /events/api/v1/events/{id}/book/
+    @extend_schema(
+        summary="Rezerwacja biletu na wydarzenie",
+        description=(
+            "Transakcyjna rezerwacja biletu zabezpieczona przed wyścigiem danych (overbooking) "
+            "poprzez transaction.atomic() oraz select_for_update()."
+        ),
+        request=None,
+        responses={
+            201: OpenApiResponse(
+                response=TicketSerializer,
+                description="Bilet został pomyślnie zarezerwowany.",
+            ),
+            400: OpenApiResponse(
+                description="Wydarzenie nieopublikowane lub użytkownik posiada już aktywny bilet.",
+            ),
+            401: OpenApiResponse(description="Brak uwierzytelnienia."),
+            409: OpenApiResponse(description="Brak wolnych miejsc (pula wyprzedana)."),
+        },
+    )
+    @action(detail=True, methods=['post'], permission_classes=[permissions.IsAuthenticated])
+    def book(self, request, pk=None):
+        """
+        Transakcyjna rezerwacja biletu zabezpieczona przed wyścigiem danych (Overbooking).
+        """
+        target_event = self.get_object()
+        with transaction.atomic():
+            # Blokujemy wiersz wydarzenia w bazie na czas trwania transakcji
+            event = Event.objects.select_for_update().get(pk=target_event.pk)
+
+            if not event.is_published:
+                return Response(
+                    {"error": "Nie można zarezerwować biletu na nieopublikowane wydarzenie."},
+                    status=status.HTTP_400_BAD_REQUEST,
+                )
+
+            # Sprawdzenie, czy użytkownik posiada już aktywny bilet
+            existing_ticket = Ticket.objects.filter(
+                event=event,
+                user=request.user,
+            ).first()
+
+            if existing_ticket and existing_ticket.status in ['reserved', 'confirmed', 'used']:
+                return Response(
+                    {"error": "Posiadasz już aktywny bilet na to wydarzenie."},
+                    status=status.HTTP_400_BAD_REQUEST,
+                )
+
+            # Weryfikacja dostępności miejsc
+            active_tickets_count = event.tickets.filter(
+                status__in=['reserved', 'confirmed', 'used']
+            ).count()
+
+            if active_tickets_count >= event.capacity:
+                return Response(
+                    {"error": "Brak wolnych miejsc na to wydarzenie (pula wyprzedana)."},
+                    status=status.HTTP_409_CONFLICT,
+                )
+
+            # Jeśli wcześniej użytkownik miał anulowany bilet, reaktywujemy go; w przeciwnym razie tworzymy nowy
+            if existing_ticket and existing_ticket.status == 'cancelled':
+                existing_ticket.status = 'confirmed'
+                existing_ticket.save(update_fields=['status'])
+                ticket = existing_ticket
+            else:
+                ticket = Ticket.objects.create(
+                    event=event,
+                    user=request.user,
+                    status='confirmed',
+                )
+
+        serializer = TicketSerializer(ticket)
+        return Response(
+            {
+                "message": "Rezerwacja zakończona sukcesem!",
+                "ticket": serializer.data,
+            },
+            status=status.HTTP_201_CREATED,
+        )
+
+    # GET /events/api/v1/events/{id}/stats/
+    @extend_schema(
+        summary="Raport analityczny wydarzenia",
+        description=(
+            "Zwraca szczegółowy raport sprzedaży biletów, frekwencji na wejściu (check-in), "
+            "przychodu oraz średniej oceny wydarzenia dla organizatora lub administratora."
+        ),
+        responses={
+            200: OpenApiResponse(description="Statystyki sprzedaży, frekwencji i ocen wydarzenia."),
+            401: OpenApiResponse(description="Brak uwierzytelnienia."),
+            403: OpenApiResponse(description="Brak uprawnień (wymagany organizator wydarzenia lub administrator)."),
+        },
+    )
+    @action(
+        detail=True,
+        methods=['get'],
+        permission_classes=[permissions.IsAuthenticated, IsOrganizerOrReadOnly],
+    )
+    def stats(self, request, pk=None):
+        """
+        Szczegółowy raport sprzedaży, frekwencji na wejściu (check-in) oraz ocen wydarzenia.
+        """
+        event = self.get_object()
+
+        ticket_metrics = event.tickets.aggregate(
+            active_count=Count('id', filter=Q(status__in=['confirmed', 'used'])),
+            checked_in_count=Count('id', filter=Q(status='used')),
+            cancelled_count=Count('id', filter=Q(status='cancelled')),
+        )
+        review_metrics = event.reviews.aggregate(
+            average_rating=Avg('rating'),
+            reviews_count=Count('id'),
+        )
+
+        tickets_sold = ticket_metrics['active_count']
+        total_revenue = tickets_sold * event.price
+        occupancy_rate = round((tickets_sold / event.capacity) * 100, 2) if event.capacity > 0 else 0.0
+
+        return Response(
+            {
+                "event_id": event.id,
+                "title": event.title,
+                "capacity": event.capacity,
+                "tickets_sold": tickets_sold,
+                "checked_in_attendees": ticket_metrics['checked_in_count'],
+                "cancelled_tickets": ticket_metrics['cancelled_count'],
+                "available_seats": max(0, event.capacity - tickets_sold),
+                "occupancy_rate_percent": occupancy_rate,
+                "total_revenue_pln": float(total_revenue),
+                "reviews_count": review_metrics['reviews_count'],
+                "average_rating": round(review_metrics['average_rating'], 2)
+                if review_metrics['average_rating']
+                else None,
+            },
+            status=status.HTTP_200_OK,
+        )
+
+    # POST /events/api/v1/events/{id}/reschedule/
+    @extend_schema(
+        summary="Zmiana terminu wydarzenia",
+        description=(
+            "Transakcyjna zmiana daty wydarzenia przez organizatora z blokadą select_for_update() "
+            "oraz wyliczeniem liczby potwierdzonych uczestników dotkniętych zmianą."
+        ),
+        request=RescheduleEventSerializer,
+        responses={
+            200: OpenApiResponse(description="Termin wydarzenia został przeniesiony."),
+            400: OpenApiResponse(description="Nieprawidłowy format daty lub termin nie jest w przyszłości."),
+            401: OpenApiResponse(description="Brak uwierzytelnienia."),
+            403: OpenApiResponse(description="Brak uprawnień (wymagany organizator wydarzenia lub administrator)."),
+        },
+    )
+    @action(
+        detail=True,
+        methods=['post'],
+        permission_classes=[permissions.IsAuthenticated, IsOrganizerOrReadOnly],
+    )
+    def reschedule(self, request, pk=None):
+        """
+        Transakcyjna zmiana terminu wydarzenia na nową datę w przyszłości.
+        """
+        target_event = self.get_object()
+        serializer = RescheduleEventSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        new_date = serializer.validated_data['new_date']
+
+        with transaction.atomic():
+            event = Event.objects.select_for_update().get(pk=target_event.pk)
+            old_date = event.date
+            event.date = new_date
+            event.save(update_fields=['date', 'updated_at'])
+            affected_tickets = event.tickets.filter(status='confirmed').count()
+
+        return Response(
+            {
+                "message": f"Termin wydarzenia '{event.title}' został pomyślnie przeniesiony.",
+                "old_date": old_date,
+                "new_date": event.date,
+                "affected_participants_count": affected_tickets,
+            },
+            status=status.HTTP_200_OK,
+        )
+
 
 class TicketViewSet(viewsets.ModelViewSet):
     """
@@ -238,6 +438,8 @@ class TicketViewSet(viewsets.ModelViewSet):
     permission_classes = [permissions.IsAuthenticated, IsTicketOwnerOrEventOrganizer]
 
     def get_queryset(self):
+        if getattr(self, 'swagger_fake_view', False):
+            return Ticket.objects.none()
         user = self.request.user
         base_qs = Ticket.objects.select_related('event', 'event__organizer', 'user')
         if user.is_staff:
@@ -256,6 +458,16 @@ class TicketViewSet(viewsets.ModelViewSet):
         )
 
     # POST /events/api/v1/tickets/{id}/check_in/
+    @extend_schema(
+        summary="Weryfikacja biletu na wejściu (check-in)",
+        description="Zmiana statusu potwierdzonego biletu na 'used' przez organizatora wydarzenia lub administratora.",
+        request=None,
+        responses={
+            200: TicketSerializer,
+            400: OpenApiResponse(description="Bilet jest anulowany, już wykorzystany lub niepotwierdzony."),
+            403: OpenApiResponse(description="Tylko organizator wydarzenia lub administrator może wykonać check-in."),
+        },
+    )
     @action(detail=True, methods=['post'])
     def check_in(self, request, pk=None):
         """Weryfikacja biletu na wejściu przez organizatora wydarzenia lub administratora."""
@@ -288,6 +500,16 @@ class TicketViewSet(viewsets.ModelViewSet):
         return Response(serializer.data, status=status.HTTP_200_OK)
 
     # POST /events/api/v1/tickets/{id}/cancel/
+    @extend_schema(
+        summary="Anulowanie biletu",
+        description="Anulowanie biletu przez jego właściciela najpóźniej na 24 godziny przed rozpoczęciem wydarzenia.",
+        request=None,
+        responses={
+            200: TicketSerializer,
+            400: OpenApiResponse(description="Mniej niż 24h do wydarzenia albo bilet został już anulowany lub użyty."),
+            403: OpenApiResponse(description="Tylko właściciel biletu lub administrator może go anulować."),
+        },
+    )
     @action(detail=True, methods=['post'])
     def cancel(self, request, pk=None):
         """Anulowanie biletu przez właściciela najpóźniej na 24h przed wydarzeniem."""
